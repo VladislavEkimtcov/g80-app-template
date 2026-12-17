@@ -1,0 +1,2 @@
+{"id":"hello","name":"Hello","version":1,"exec":"bin/hello","icon":"data/icon.png",
+ "protocol":"g80app/1","min_free_mb":1}
