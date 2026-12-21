@@ -8,6 +8,7 @@
  * Screen: 1280x627 (G80_APP_W x G80_APP_H), big type: people read it while parked, at arm's length.
  */
 #include "g80app.h"
+#include "g80_safety.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -16,6 +17,7 @@
 typedef struct {
     int count;
     int pressed;  /* the button is under the finger */
+    g80_safety safety;
 } hello;
 
 static g80_button reset_button(const hello *h)
@@ -54,11 +56,20 @@ static void draw(g80_app *a, cairo_t *cr, void *ud)
     g80_text(cr, G80_FONT_BOLD, 120, 100, 360, G80_COL_TEXT, s);
     g80_button b = reset_button(h);
     g80_button_draw(cr, &b, 36);
+    g80_safety_draw(&h->safety, cr);
+}
+
+static void on_parked(g80_app *a, int parked, void *ud)
+{
+    hello *h = ud;
+    (void)a;
+    g80_safety_on_parked(&h->safety, parked);
 }
 
 static void on_key(g80_app *a, g80_key k, g80_keystate st, int n, void *ud)
 {
     hello *h = ud;
+    if (g80_safety_on_key(&h->safety, k, st, n)) return;
     if (st != G80_PRESS) return;
     switch (k) {
     case G80_KEY_BACK:
@@ -84,6 +95,7 @@ static void on_key(g80_app *a, g80_key k, g80_keystate st, int n, void *ud)
 static void on_pointer(g80_app *a, g80_ptr kind, int x, int y, void *ud)
 {
     hello *h = ud;
+    if (g80_safety_on_pointer(&h->safety, kind, x, y)) return;
     g80_button b = reset_button(h);
     int was = h->pressed;
     h->pressed = kind != G80_PTR_UP && g80_button_hit(&b, x, y);
@@ -93,6 +105,7 @@ static void on_pointer(g80_app *a, g80_ptr kind, int x, int y, void *ud)
 static void on_tap(g80_app *a, int x, int y, void *ud)
 {
     hello *h = ud;
+    if (g80_safety_on_tap(&h->safety, x, y)) return;
     g80_button b = reset_button(h);
     if (g80_button_hit(&b, x, y)) set_count(a, h, 0);
 }
@@ -114,6 +127,8 @@ int main(int argc, char **argv)
     if (!a) return 1;
     hello h;
     memset(&h, 0, sizeof h);
+    g80_safety_style st = g80_safety_style_dark();
+    g80_safety_init(&h.safety, a, "hello", &st);
     char path[512];
     if (g80_save_path(a, "hello.json", path, sizeof path)) {
         size_t len;
@@ -132,5 +147,6 @@ int main(int argc, char **argv)
     cb.on_pointer = on_pointer;
     cb.on_tap = on_tap;
     cb.on_quit = on_quit;
+    cb.on_parked = on_parked;
     return g80_run(a, &cb, &h);
 }

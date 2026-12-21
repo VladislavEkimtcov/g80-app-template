@@ -11,11 +11,15 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 exec 3<&-   # never hand an inherited fd 3 (the launcher protocol) to the app under test
 
 "$D/build.sh" host >/dev/null
-T="$B/screens"; rm -rf "$T"; mkdir -p "$T"
+T="$B/screens"; rm -rf "$T"; mkdir -p "$T/app"
 export G80_LOG_DIR="$T/log"
 
-echo "== headless: count, reset, BACK"
+echo "== headless: safety disclaimer (not in P), passenger button, count, reset, BACK"
 cat > "$T/script.txt" <<'S'
+parked 0
+shot 00_safety_disclaimer
+key jog press 5
+tap 640 455
 shot 01_start
 key jog press 3
 expect-title count 3
@@ -25,7 +29,9 @@ expect-title count 0
 key up press
 key back press
 S
-G80_HEADLESS="$T/run" G80_SCRIPT="$T/script.txt" G80_DATA_DIR="$T/data" "$B/$APP" || fail "app exit $?"
+G80_HEADLESS="$T/run" G80_SCRIPT="$T/script.txt" G80_APP_DIR="$T/app" G80_DATA_DIR="$T/data" "$B/$APP" || fail "app exit $?"
+[ -f "$T/app/passenger_ack.json" ] || fail "missing passenger_ack.json deposit in G80_APP_DIR"
+cmp -s "$T/run/00_safety_disclaimer.png" "$T/run/01_start.png" && fail "safety disclaimer was not shown/dismissed"
 grep -q '^title count 3$' "$T/run/proto.txt" || fail "jog did not count to 3"
 tail -1 "$T/run/proto.txt" | grep -q '^back-unhandled' || fail "BACK must end in back-unhandled"
 ls "$T/run"/*.png >/dev/null 2>&1 || fail "no screenshots"

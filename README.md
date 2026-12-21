@@ -14,6 +14,7 @@ the `.g80pkg` that a package source lists.
 
    ```bash
    git clone https://github.com/VladislavEkimtcov/g80-platform
+   git clone https://github.com/VladislavEkimtcov/g80-safety
    git clone https://github.com/<you>/g80-app-weather && cd g80-app-weather
    ```
 

@@ -10,7 +10,8 @@ check passes.
   launcher from the owner's SD card or USB stick. It talks to the launcher on fd 3 (`g80app/1`); the SDK
   (`g80-platform/sdk/c/g80app.h`) does that for you.
 - Repositories: this one (the app), `g80-platform` (SDK, toolchain, `g80card`, specs; clone it beside this
-  one or set `G80_PLATFORM`), a package source made from the `g80-source` template (where releases are
+  one or set `G80_PLATFORM`), `g80-safety` (Park-position safety disclaimer library; clone it beside this
+  one or set `G80_SAFETY`), a package source made from the `g80-source` template (where releases are
   listed). The desktop installer (`g80-installer`) puts listed apps on cards.
 - Needs: macOS with `brew install llvm lld`, Python 3.9+. Nothing else.
 - Contributing to someone else's app or to this template as a guest (not added to the repository): pull

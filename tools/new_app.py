@@ -49,6 +49,7 @@ def main() -> int:
     (ROOT / "app.json").write_text(json.dumps(meta) + "\n", encoding="utf-8")
 
     sub(src, 'g80_init(&argc, argv, "hello")', f'g80_init(&argc, argv, "{args.id}")')
+    sub(src, 'g80_safety_init(&h.safety, a, "hello", &st)', f'g80_safety_init(&h.safety, a, "{args.id}", &st)')
     sub(src, '"hello.json"', f'"{args.id}.json"')
     sub(src, 'g80_log("hello quit:', f'g80_log("{args.id} quit:')
     src.rename(ROOT / f"{args.id}.c")
