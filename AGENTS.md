@@ -13,8 +13,8 @@ check passes.
   one or set `G80_PLATFORM`), a package source made from the `g80-source` template (where releases are
   listed). The desktop installer (`g80-installer`) puts listed apps on cards.
 - Needs: macOS with `brew install llvm lld`, Python 3.9+. Nothing else.
-- Contributing to someone else's app or to this template: open a pull request for a person to review; never
-  push to `main` (`CONTRIBUTING.md`).
+- Contributing to someone else's app or to this template as a guest (not added to the repository): pull
+  requests only, never a push to `main` (`CONTRIBUTING.md`).
 
 ## 1. Make the app yours (once)
 
